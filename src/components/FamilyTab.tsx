@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { HeartPulse, ShieldAlert, Sparkles, User } from 'lucide-react';
+import { InfoTip } from './InfoTip';
 import {
   getBool,
   getByPath,
@@ -254,9 +255,10 @@ export const FamilyTab: React.FC<Props> = ({ doc, db, onMutate }) => {
             <div>
               <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-200 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-400" /> Base Skills (Exact XP ↔ Level Sync)
+                <InfoTip text="In Sheltered, each skill stores both Level (0–20) and exact XP. Changing Level here automatically sets the matching XP threshold so the game never resets or desyncs your stats." />
               </h3>
               <p className="text-[11px] text-zinc-400 mt-0.5">
-                Uses Sheltered's exact <span className="font-mono-num">BaseStat.ExpLevel[21]</span> curve extracted from <span className="font-mono-num">Assembly-CSharp.dll</span>. Editing Level auto-syncs XP and Modifier (-3 to +3).
+                <strong className="text-zinc-300">Mod</strong> is the check bonus/penalty (-3 to +3) applied during crafting, expeditions &amp; encounters. <strong className="text-zinc-300">Cap</strong> is the max level this character can reach through XP (default 20).
               </p>
             </div>
             <button
@@ -288,7 +290,8 @@ export const FamilyTab: React.FC<Props> = ({ doc, db, onMutate }) => {
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-zinc-100 w-28">{st}</span>
                       <span
-                        className={`px-2 py-0.5 rounded text-[11px] font-mono-num font-semibold ${
+                        title={`Stat check modifier: ${mod >= 0 ? `+${mod}` : mod} (Lvl 0–3: -3, 4–6: -2, 7–9: -1, 10: 0, 11–13: +1, 14–16: +2, 17–20: +3)`}
+                        className={`px-2 py-0.5 rounded text-[11px] font-mono-num font-semibold cursor-help ${
                           mod > 0
                             ? 'bg-emerald-500/20 text-emerald-300'
                             : mod < 0
@@ -302,6 +305,7 @@ export const FamilyTab: React.FC<Props> = ({ doc, db, onMutate }) => {
                     <div className="flex items-center gap-3 text-xs">
                       <label className="flex items-center gap-1.5 text-zinc-400">
                         Lvl
+                        <InfoTip text="Current skill level (0–20). Changing this automatically updates XP to the exact minimum needed for this level." />
                         <input
                           type="number"
                           min={0}
@@ -318,6 +322,7 @@ export const FamilyTab: React.FC<Props> = ({ doc, db, onMutate }) => {
                       </label>
                       <label className="flex items-center gap-1.5 text-zinc-400">
                         XP
+                        <InfoTip text="Total accumulated experience points for this skill. Editing XP automatically recalculates Level and Modifier." />
                         <input
                           type="number"
                           min={0}
@@ -333,6 +338,7 @@ export const FamilyTab: React.FC<Props> = ({ doc, db, onMutate }) => {
                       </label>
                       <label className="flex items-center gap-1.5 text-zinc-400">
                         Cap
+                        <InfoTip text="Maximum level this character can reach for this skill through normal gameplay XP gain (default is 20)." />
                         <input
                           type="number"
                           min={1}
@@ -363,9 +369,15 @@ export const FamilyTab: React.FC<Props> = ({ doc, db, onMutate }) => {
 
         {/* Traits (8-slot exact editor) */}
         <div className="panel-card p-5 space-y-3">
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-200">
-            Traits (Strengths & Weaknesses)
-          </h3>
+          <div>
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-200 flex items-center gap-2">
+              Traits (Strengths &amp; Weaknesses)
+              <InfoTip text="Each family member has 8 paired trait slots. Turn on Active to apply a slot, choose Strength (green +) or Weakness (red -), and check Visible to show it in the character panel in-game." />
+            </h3>
+            <p className="text-[11px] text-zinc-400 mt-0.5">
+              <strong className="text-zinc-300">Active</strong> = enabled in gameplay · <strong className="text-zinc-300">Strength</strong> = positive (+) if checked, weakness (-) if unchecked · <strong className="text-zinc-300">Visible</strong> = revealed in the in-game UI (unchecked traits stay hidden until discovered).
+            </p>
+          </div>
           {traitsList ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               {Array.from(traitsList.children).map((slot, idx) => {
@@ -397,7 +409,7 @@ export const FamilyTab: React.FC<Props> = ({ doc, db, onMutate }) => {
                       </span>
                     </div>
                     <div className="flex flex-wrap gap-3 text-[11px] text-zinc-300">
-                      <label className="flex items-center gap-1 cursor-pointer">
+                      <label className="flex items-center gap-1 cursor-pointer" title="Whether this trait is currently enabled on the character">
                         <input
                           type="checkbox"
                           checked={active}
@@ -409,7 +421,7 @@ export const FamilyTab: React.FC<Props> = ({ doc, db, onMutate }) => {
                         />
                         Active
                       </label>
-                      <label className="flex items-center gap-1 cursor-pointer">
+                      <label className="flex items-center gap-1 cursor-pointer" title="Checked = positive Strength (+). Unchecked = negative Weakness (-).">
                         <input
                           type="checkbox"
                           checked={isStrength}
@@ -421,7 +433,7 @@ export const FamilyTab: React.FC<Props> = ({ doc, db, onMutate }) => {
                         />
                         Strength
                       </label>
-                      <label className="flex items-center gap-1 cursor-pointer">
+                      <label className="flex items-center gap-1 cursor-pointer" title="Checked = shown on the character sheet in-game. Unchecked = hidden until discovered during play.">
                         <input
                           type="checkbox"
                           checked={visible}

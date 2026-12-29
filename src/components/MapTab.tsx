@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Compass, Eye, KeyRound, MapPin, RefreshCw } from 'lucide-react';
+import { InfoTip } from './InfoTip';
 import {
   getBool,
   getChild,
@@ -137,7 +138,10 @@ export const MapTab: React.FC<Props> = ({ doc, db, onMutate }) => {
         </div>
 
         <label className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-zinc-900/70 border border-zinc-800 text-xs cursor-pointer">
-          <span>spawnMysteryHatch</span>
+          <span className="flex items-center gap-1.5">
+            spawnMysteryHatch
+            <InfoTip text="Controls whether the Secret Bunker (Mystery Hatch) is enabled to spawn on this world map." />
+          </span>
           <input
             type="checkbox"
             checked={spawnMystery}
