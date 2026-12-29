@@ -201,9 +201,10 @@ export const MapTab: React.FC<Props> = ({ doc, db, onMutate }) => {
       {/* Interactive 56x56 Map Grid + Inspector */}
       <div className="grid grid-cols-1 xl:grid-cols-[auto_1fr] gap-4 items-start">
         <div className="panel-card p-3 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono-num text-zinc-400">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-mono-num text-zinc-400 flex items-center gap-1.5">
               {mapWidth} × {mapHeight} World Grid ({regions.length} regions)
+              <InfoTip text="In Sheltered, the XML region grid is ALWAYS 56×56 for every map size. Changing mapSize scales world travel distances, camera zoom, and fog aperture in-game without regenerating or wiping your discovered locations." />
             </span>
             <div className="flex gap-1.5">
               <button
@@ -261,6 +262,9 @@ export const MapTab: React.FC<Props> = ({ doc, db, onMutate }) => {
             <span className="flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-sm bg-[#38bdf8] inline-block" /> Quest</span>
             <span className="flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-sm bg-[#eab308] inline-block" /> Discovered</span>
             <span className="flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-sm bg-[#52525b] inline-block" /> Hidden</span>
+          </div>
+          <div className="text-[11px] text-zinc-400 bg-zinc-900/70 border border-zinc-800 rounded-md px-2.5 py-2 leading-snug">
+            <strong className="text-zinc-200">Why does the grid stay {mapWidth}×{mapHeight}?</strong> Sheltered keeps the same {mapWidth}×{mapHeight} region grid for Small/Medium/Large saves — changing <span className="font-mono-num text-amber-300">mapSize</span> (currently <span className="font-mono-num text-emerald-300">{mapSize}</span>) scales in-game travel distance &amp; zoom without needing to regenerate the map.
           </div>
         </div>
 

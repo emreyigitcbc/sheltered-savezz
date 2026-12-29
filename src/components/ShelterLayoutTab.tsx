@@ -2,13 +2,21 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  Box,
+  ClipboardList,
+  Cross,
+  DoorClosed,
   Eye,
   EyeOff,
   Flame,
+  Leaf,
   Lightbulb,
   MousePointerClick,
   Paintbrush,
   Plus,
+  Radio,
+  Shield,
+  Shirt,
   Trash2,
   Wrench,
 } from 'lucide-react';
@@ -53,13 +61,18 @@ const FLOOR_LABELS = [
   'Bedrock Top',
 ];
 
-function shortLabel(name: string): string {
-  const clean = name
-    .replace(/^(Large|Medium|Small|Tiny|Efficient|Advanced|Poor|Good|Luxury|Excellent)\s+/i, '')
-    .trim();
-  const words = clean.split(/\s+/);
-  if (words.length === 1) return words[0].slice(0, 6).toUpperCase();
-  return `${words[0].slice(0, 3)}${words[1].slice(0, 2)}`.toUpperCase();
+function fallbackIcon(name: string): React.ReactNode {
+  const n = name.toLowerCase();
+  if (n.includes('light')) return <Lightbulb className="w-3.5 h-3.5 text-amber-300" />;
+  if (n.includes('hatch') || n.includes('door')) return <DoorClosed className="w-3.5 h-3.5 text-zinc-200" />;
+  if (n.includes('radio') || n.includes('intercom')) return <Radio className="w-3.5 h-3.5 text-sky-300" />;
+  if (n.includes('hazmat')) return <Shield className="w-3.5 h-3.5 text-yellow-300" />;
+  if (n.includes('wardrobe')) return <Shirt className="w-3.5 h-3.5 text-purple-300" />;
+  if (n.includes('planter')) return <Leaf className="w-3.5 h-3.5 text-emerald-300" />;
+  if (n.includes('med')) return <Cross className="w-3.5 h-3.5 text-rose-300" />;
+  if (n.includes('clipboard') || n.includes('journal')) return <ClipboardList className="w-3.5 h-3.5 text-amber-200" />;
+  if (n.includes('bin')) return <Box className="w-3.5 h-3.5 text-zinc-300" />;
+  return <Wrench className="w-3.5 h-3.5 text-zinc-300" />;
 }
 
 export const ShelterLayoutTab: React.FC<Props> = ({ doc, onMutate }) => {
@@ -667,8 +680,8 @@ export const ShelterLayoutTab: React.FC<Props> = ({ doc, onMutate }) => {
                         draggable={false}
                       />
                     ) : (
-                      <div className="px-1 py-1 rounded bg-zinc-900/90 border border-zinc-500/60 text-[8px] leading-none font-mono-num text-zinc-200 text-center shadow max-w-full truncate">
-                        {shortLabel(obj.name)}
+                      <div className="w-7 h-7 rounded-lg bg-zinc-950/85 border border-zinc-600/70 flex items-center justify-center shadow-md backdrop-blur-sm">
+                        {fallbackIcon(obj.name)}
                       </div>
                     )}
                     {(showLevelBadges || isSelected) && obj.hasObjectManagerEntry && (
