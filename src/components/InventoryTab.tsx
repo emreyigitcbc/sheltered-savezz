@@ -70,7 +70,8 @@ export const InventoryTab: React.FC<Props> = ({ doc, db, onMutate }) => {
       }
     }
     const el = doc.createElement(`i${invEl.children.length}`);
-    el.innerHTML = `<type>${addType}</type><count>${countNum}</count>`;
+    setText(doc, el, 'type', addType);
+    setText(doc, el, 'count', String(countNum));
     invEl.appendChild(el);
     reindexChildren(invEl, 'i');
     onMutate(`Added item #${addType} (${countNum}).`);

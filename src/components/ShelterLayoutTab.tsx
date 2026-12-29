@@ -92,7 +92,24 @@ export const ShelterLayoutTab: React.FC<Props> = ({ doc, onMutate }) => {
     const ci = getByPath(root, 'ShelterRoomGrid/cell_info');
     if (!ci || !ci.children[cell.index]) return;
     const el = ci.children[cell.index];
-    if (updates.type !== undefined) setText(doc, el, 'type', String(updates.type));
+    if (updates.type !== undefined) {
+      setText(doc, el, 'type', String(updates.type));
+      if (updates.type === 2 || updates.type === 3) {
+        if (!getChild(el, 'wall')) setText(doc, el, 'wall', '0');
+        if (!getChild(el, 'is_painted')) setBool(doc, el, 'is_painted', false);
+        if (!getChild(el, 'paint_color')) {
+          const pc = doc.createElement('paint_color');
+          pc.setAttribute('r', '1');
+          pc.setAttribute('g', '1');
+          pc.setAttribute('b', '1');
+          pc.setAttribute('a', '1');
+          el.appendChild(pc);
+        }
+        if (!getChild(el, 'paint_time')) setText(doc, el, 'paint_time', '0');
+        if (!getChild(el, 'graffitiCount')) setText(doc, el, 'graffitiCount', '0');
+        if (!getChild(el, 'wires')) setText(doc, el, 'wires', '0');
+      }
+    }
     if (updates.light !== undefined) setBool(doc, el, 'light', updates.light);
     if (updates.lightEnabled !== undefined) setBool(doc, el, 'lightEnabled', updates.lightEnabled);
     onMutate(`Updated cell (${cell.col}, ${cell.row}).`);
@@ -172,7 +189,10 @@ export const ShelterLayoutTab: React.FC<Props> = ({ doc, onMutate }) => {
     const el = doc.createElement(`i${container.children.length}`);
     const cellx = selectedCell?.col ?? 3;
     const celly = Math.max(1, selectedCell?.row ?? 2);
-    el.innerHTML = `<id>${nextId}</id><cellx>${cellx}</cellx><celly>${celly}</celly><hpos>0.5</hpos>`;
+    setText(doc, el, 'id', String(nextId));
+    setText(doc, el, 'cellx', String(cellx));
+    setText(doc, el, 'celly', String(celly));
+    setText(doc, el, 'hpos', '0.5');
     container.appendChild(el);
     reindexChildren(container, 'i');
     setText(doc, root, 'ShelterRoomGrid/nextLadderId', String(nextId + 1));
