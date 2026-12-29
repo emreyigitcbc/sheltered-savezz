@@ -345,25 +345,25 @@ export function App() {
                   <div className="grid grid-cols-4 h-20 relative">
                     {['room_top', 'room_bg', 'room_bg', 'room_bg'].map((bg, i) => (
                       <div key={i} className="relative border-r border-zinc-800/70 last:border-r-0 overflow-hidden">
-                        <img src={`./sprites/${bg}.png`} alt="" className="w-full h-full object-cover opacity-85" draggable={false} />
+                        <img src={`./sprites/${bg}.png?v=2`} alt="" className="w-full h-full object-cover opacity-85" draggable={false} />
                         <div className="w-1.5 h-1.5 rounded-full bg-amber-300 shadow-[0_0_6px_#fcd34d] absolute top-1.5 right-1.5" />
                       </div>
                     ))}
-                    <img src="./sprites/bed_bunk.png" alt="" className="absolute bottom-1 left-[28%] h-12 object-contain drop-shadow" draggable={false} />
-                    <img src="./sprites/lab.png" alt="" className="absolute bottom-1 left-[53%] h-12 object-contain drop-shadow" draggable={false} />
-                    <img src="./sprites/pantry_2.png" alt="" className="absolute bottom-1 left-[79%] h-12 object-contain drop-shadow" draggable={false} />
-                    <img src="./sprites/ladder.png" alt="" className="absolute top-0 left-[21%] h-full opacity-90" draggable={false} />
+                    <img src="./sprites/bed_bunk.png?v=2" alt="" className="absolute bottom-1 left-[28%] h-12 object-contain drop-shadow" draggable={false} />
+                    <img src="./sprites/lab.png?v=2" alt="" className="absolute bottom-1 left-[53%] h-12 object-contain drop-shadow" draggable={false} />
+                    <img src="./sprites/pantry_2.png?v=2" alt="" className="absolute bottom-1 left-[79%] h-12 object-contain drop-shadow" draggable={false} />
+                    <img src="./sprites/ladder.png?v=2" alt="" className="absolute top-0 left-[21%] h-full opacity-90" draggable={false} />
                   </div>
                   <div className="grid grid-cols-4 h-12 relative border-t border-zinc-800">
                     {['room_bg', 'room_bg', 'room_bg', 'room_bg'].map((bg, i) => (
                       <div key={i} className="relative border-r border-zinc-800/70 last:border-r-0 overflow-hidden">
-                        <img src={`./sprites/${bg}.png`} alt="" className="w-full h-full object-cover opacity-75" draggable={false} />
+                        <img src={`./sprites/${bg}.png?v=2`} alt="" className="w-full h-full object-cover opacity-75" draggable={false} />
                       </div>
                     ))}
-                    <img src="./sprites/crate_large.png" alt="" className="absolute bottom-1 left-[6%] h-8 object-contain" draggable={false} />
-                    <img src="./sprites/water_auto.png" alt="" className="absolute bottom-1 left-[32%] h-9 object-contain" draggable={false} />
-                    <img src="./sprites/freezer.png" alt="" className="absolute bottom-1 left-[58%] h-9 object-contain" draggable={false} />
-                    <img src="./sprites/recycling.png" alt="" className="absolute bottom-1 left-[81%] h-9 object-contain" draggable={false} />
+                    <img src="./sprites/crate_large.png?v=2" alt="" className="absolute bottom-1 left-[6%] h-8 object-contain" draggable={false} />
+                    <img src="./sprites/water_auto.png?v=2" alt="" className="absolute bottom-1 left-[32%] h-9 object-contain" draggable={false} />
+                    <img src="./sprites/freezer.png?v=2" alt="" className="absolute bottom-1 left-[58%] h-9 object-contain" draggable={false} />
+                    <img src="./sprites/recycling.png?v=2" alt="" className="absolute bottom-1 left-[81%] h-9 object-contain" draggable={false} />
                   </div>
                 </div>
 

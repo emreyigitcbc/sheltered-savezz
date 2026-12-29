@@ -628,7 +628,7 @@ export const ShelterLayoutTab: React.FC<Props> = ({ doc, onMutate }) => {
                       title={`Ladder #${lad.id}`}
                     >
                       <img
-                        src="./sprites/ladder.png"
+                        src="./sprites/ladder.png?v=2"
                         alt="ladder"
                         className="w-4 h-full object-fill opacity-85 sprite-pixel"
                         draggable={false}
