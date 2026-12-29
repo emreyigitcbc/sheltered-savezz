@@ -37,6 +37,7 @@ export type TabId =
   | 'family'
   | 'inventory'
   | 'map'
+  | 'events'
   | 'world'
   | 'raw';
 

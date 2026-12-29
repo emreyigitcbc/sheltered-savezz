@@ -548,22 +548,75 @@ export const FamilyTab: React.FC<Props> = ({ doc, db, onMutate }) => {
               </div>
             </div>
 
-            <div className="panel-card p-5 space-y-2.5">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-200">Appearance Colors</h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="panel-card p-5 space-y-3">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-200">Appearance &amp; Status</h3>
+              <div className="flex items-center gap-4">
+                <svg viewBox="0 0 60 92" className="w-16 h-24 shrink-0 rounded-lg bg-zinc-950 border border-zinc-800 p-1">
+                  <rect x="20" y="6" width="20" height="8" rx="3" fill={rgb01ToHex(getChild(member, 'hairColor'))} />
+                  <circle cx="30" cy="21" r="10" fill={rgb01ToHex(getChild(member, 'skinColor'))} />
+                  <rect x="17" y="33" width="26" height="24" rx="4" fill={rgb01ToHex(getChild(member, 'shirtColor'))} />
+                  <rect x="19" y="57" width="10" height="26" rx="2" fill={rgb01ToHex(getChild(member, 'pantsColor'))} />
+                  <rect x="31" y="57" width="10" height="26" rx="2" fill={rgb01ToHex(getChild(member, 'pantsColor'))} />
+                </svg>
+                <div className="grid grid-cols-2 gap-2 flex-1">
+                  {[
+                    { tag: 'hairColor', label: 'Hair' },
+                    { tag: 'skinColor', label: 'Skin' },
+                    { tag: 'shirtColor', label: 'Shirt' },
+                    { tag: 'pantsColor', label: 'Pants' },
+                  ].map((c) => (
+                    <label key={c.tag} className="flex flex-col gap-1 text-[11px] text-zinc-400">
+                      <span>{c.label}</span>
+                      <input
+                        type="color"
+                        value={rgb01ToHex(getChild(member, c.tag))}
+                        onChange={(e) => setColor(c.tag, e.target.value)}
+                        className="w-full h-7 rounded bg-zinc-900 border border-zinc-700 cursor-pointer"
+                      />
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5 text-[11px] pt-1">
                 {[
-                  { tag: 'hairColor', label: 'Hair' },
-                  { tag: 'skinColor', label: 'Skin' },
-                  { tag: 'shirtColor', label: 'Shirt' },
-                  { tag: 'pantsColor', label: 'Pants' },
-                ].map((c) => (
-                  <label key={c.tag} className="flex flex-col gap-1 text-xs text-zinc-400">
-                    <span>{c.label}</span>
+                  { path: 'catatonic', label: 'Catatonic' },
+                  { path: 'unconscious', label: 'Unconscious' },
+                  { path: 'isUncontrollable', label: 'Uncontrollable' },
+                  { path: 'pendingDeath', label: 'Pending Death' },
+                  { path: 'wearingGasMask', label: 'Gas Mask' },
+                  { path: 'hasHazmat', label: 'Hazmat Suit' },
+                ].map((flag) => (
+                  <label key={flag.path} className="flex items-center justify-between px-2.5 py-1.5 rounded bg-zinc-900 border border-zinc-800 cursor-pointer">
+                    <span className="text-zinc-300">{flag.label}</span>
                     <input
-                      type="color"
-                      value={rgb01ToHex(getChild(member, c.tag))}
-                      onChange={(e) => setColor(c.tag, e.target.value)}
-                      className="w-full h-9 rounded bg-zinc-900 border border-zinc-700 cursor-pointer"
+                      type="checkbox"
+                      checked={getBool(member, flag.path, false)}
+                      onChange={(e) => {
+                        setBool(doc, member, flag.path, e.target.checked);
+                        onMutate();
+                      }}
+                      className="accent-amber-400"
+                    />
+                  </label>
+                ))}
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-[11px]">
+                {[
+                  { path: 'humansKilled', label: 'Kills' },
+                  { path: 'completeCrafts', label: 'Crafts' },
+                  { path: 'completeFixes', label: 'Repairs' },
+                ].map((st) => (
+                  <label key={st.path} className="text-zinc-400">
+                    <span className="block mb-0.5">{st.label}</span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={getNum(member, st.path, 0)}
+                      onChange={(e) => {
+                        setText(doc, member, st.path, e.target.value);
+                        onMutate();
+                      }}
+                      className="w-full px-2 py-1 rounded bg-zinc-900 border border-zinc-700 font-mono-num text-zinc-100"
                     />
                   </label>
                 ))}

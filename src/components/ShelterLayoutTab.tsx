@@ -33,6 +33,8 @@ import {
   worldYToRow,
 } from '../lib/sprites';
 import { InfoTip } from './InfoTip';
+import { SPAWN_TEMPLATES, clearShelterLitter, spawnShelterObject } from '../lib/presets';
+import { hexToRgb01 } from '../lib/saveHelpers';
 import type { ShelterCell, ShelterObject } from '../types/game';
 
 interface Props {
@@ -78,6 +80,8 @@ export const ShelterLayoutTab: React.FC<Props> = ({ doc, onMutate }) => {
   const [draggingObj, setDraggingObj] = useState<ShelterObject | null>(null);
   const [showAllObjects, setShowAllObjects] = useState(true);
   const [objectSearch, setObjectSearch] = useState('');
+  const [spawnIdx, setSpawnIdx] = useState(0);
+  const [roomPaintHex, setRoomPaintHex] = useState('#2b6ea5');
 
   const cellW = Math.round(126 * zoom);
   const cellH = Math.round(98 * zoom);
@@ -258,6 +262,61 @@ export const ShelterLayoutTab: React.FC<Props> = ({ doc, onMutate }) => {
     onMutate('Repaired all objects to 100% integrity.');
   };
 
+  const handleSpawnDevice = () => {
+    const tpl = SPAWN_TEMPLATES[spawnIdx];
+    if (!tpl) return;
+    const col = selectedCell?.col ?? 3;
+    const row = selectedCell?.row ?? tpl.defaultRow;
+    const x = col * CELL_WORLD_SIZE + CELL_WORLD_SIZE * 0.5;
+    const y = rowToFloorY(row);
+    const id = spawnShelterObject(doc, root, tpl, x, y);
+    setSelectedObjTag(`object_${id}`);
+    onMutate(`Spawned ${tpl.name} (#${id}) at col ${col}, row ${row}.`);
+  };
+
+  const paintRoomColor = (cell: ShelterCell, hex: string) => {
+    const ci = getByPath(root, 'ShelterRoomGrid/cell_info');
+    const el = ci?.children[cell.index];
+    if (!el) return;
+    const rgb = hexToRgb01(hex);
+    setBool(doc, el, 'is_painted', true);
+    let pc = getChild(el, 'paint_color');
+    if (!pc) {
+      pc = doc.createElement('paint_color');
+      el.appendChild(pc);
+    }
+    pc.setAttribute('r', rgb.r);
+    pc.setAttribute('g', rgb.g);
+    pc.setAttribute('b', rgb.b);
+    pc.setAttribute('a', '1');
+    onMutate(`Painted room cell (${cell.col}, ${cell.row}).`);
+  };
+
+  const clearAllGraffiti = () => {
+    const ci = getByPath(root, 'ShelterRoomGrid/cell_info');
+    if (!ci) return;
+    for (let i = 0; i < ci.children.length; i++) {
+      if (getChild(ci.children[i], 'graffitiCount')) {
+        setText(doc, ci.children[i], 'graffitiCount', '0');
+      }
+    }
+    onMutate('Cleared all graffiti from shelter rooms.');
+  };
+
+  const setAllLights = (on: boolean) => {
+    const ci = getByPath(root, 'ShelterRoomGrid/cell_info');
+    if (!ci) return;
+    for (let i = 0; i < ci.children.length; i++) {
+      const el = ci.children[i];
+      const t = Number(getChild(el, 'type')?.textContent ?? 0);
+      if (t === 2 || t === 3) {
+        setBool(doc, el, 'light', on);
+        setBool(doc, el, 'lightEnabled', on);
+      }
+    }
+    onMutate(on ? 'Installed and enabled lights in all rooms.' : 'Turned off lights in all rooms.');
+  };
+
   const canvasObjects = useMemo(() => {
     return objects.filter((o) => {
       if (!showInitialOnCanvas && o.isInitial) return false;
@@ -313,6 +372,27 @@ export const ShelterLayoutTab: React.FC<Props> = ({ doc, onMutate }) => {
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-medium cursor-pointer"
             >
               <Wrench className="w-3.5 h-3.5" /> Repair All
+            </button>
+            <button
+              onClick={() => setAllLights(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-xs font-medium cursor-pointer"
+            >
+              <Lightbulb className="w-3.5 h-3.5" /> Lights On
+            </button>
+            <button
+              onClick={clearAllGraffiti}
+              className="px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-medium cursor-pointer"
+            >
+              Clean Graffiti
+            </button>
+            <button
+              onClick={() => {
+                const n = clearShelterLitter(doc, root);
+                onMutate(n > 0 ? `Cleared ${n} litter items.` : 'No litter to clear.');
+              }}
+              className="px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-medium cursor-pointer"
+            >
+              Clear Litter
             </button>
           </div>
         </div>
@@ -492,7 +572,36 @@ export const ShelterLayoutTab: React.FC<Props> = ({ doc, onMutate }) => {
                   );
                 })}
 
-              {/* Ladders */}
+              {/* Spawn New Device */}
+          <div className="panel-card p-4 space-y-2.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+              <Plus className="w-3.5 h-3.5 text-emerald-400" /> Spawn New Device
+            </h3>
+            <div className="flex gap-1.5">
+              <select
+                value={spawnIdx}
+                onChange={(e) => setSpawnIdx(Number(e.target.value))}
+                className="flex-1 px-2 py-1.5 rounded bg-zinc-900 border border-zinc-700 text-xs text-zinc-100"
+              >
+                {SPAWN_TEMPLATES.map((t, idx) => (
+                  <option key={t.name} value={idx}>
+                    {t.name} (L{t.defaultLevel})
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={handleSpawnDevice}
+                className="px-3 py-1.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold cursor-pointer"
+              >
+                Add
+              </button>
+            </div>
+            <p className="text-[10px] text-zinc-500">
+              Adds to the currently selected cell (or the device's default floor) and syncs ObjectManager automatically.
+            </p>
+          </div>
+
+          {/* Ladders */}
               {ladders
                 .filter((lad) => lad.celly < visibleRows)
                 .map((lad) => {
@@ -741,12 +850,57 @@ export const ShelterLayoutTab: React.FC<Props> = ({ doc, onMutate }) => {
                 <Lightbulb className="w-3.5 h-3.5" />
                 {selectedCell.light ? 'Light Installed (Click to Remove)' : 'No Light (Click to Install)'}
               </button>
+              {(selectedCell.type === 2 || selectedCell.type === 3) && (
+                <div className="flex items-center gap-2 pt-1">
+                  <input
+                    type="color"
+                    value={roomPaintHex}
+                    onChange={(e) => setRoomPaintHex(e.target.value)}
+                    className="w-10 h-8 rounded bg-zinc-900 border border-zinc-700 cursor-pointer"
+                  />
+                  <button
+                    onClick={() => paintRoomColor(selectedCell, roomPaintHex)}
+                    className="flex-1 py-1.5 rounded bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 text-xs font-medium cursor-pointer"
+                  >
+                    Paint Room Wall
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="panel-card p-4 text-xs text-zinc-400">
               Click any device or room cell on the grid to inspect, move, upgrade, or repair it.
             </div>
           )}
+
+          {/* Spawn New Device */}
+          <div className="panel-card p-4 space-y-2.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+              <Plus className="w-3.5 h-3.5 text-emerald-400" /> Spawn New Device
+            </h3>
+            <div className="flex gap-1.5">
+              <select
+                value={spawnIdx}
+                onChange={(e) => setSpawnIdx(Number(e.target.value))}
+                className="flex-1 px-2 py-1.5 rounded bg-zinc-900 border border-zinc-700 text-xs text-zinc-100"
+              >
+                {SPAWN_TEMPLATES.map((t, idx) => (
+                  <option key={t.name} value={idx}>
+                    {t.name} (L{t.defaultLevel})
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={handleSpawnDevice}
+                className="px-3 py-1.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold cursor-pointer"
+              >
+                Add
+              </button>
+            </div>
+            <p className="text-[10px] text-zinc-500">
+              Adds to the currently selected cell (or the device's default floor) and syncs ObjectManager automatically.
+            </p>
+          </div>
 
           {/* Ladders */}
           <div className="panel-card p-4 space-y-2.5">

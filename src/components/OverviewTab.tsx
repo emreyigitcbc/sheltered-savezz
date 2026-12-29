@@ -28,6 +28,7 @@ import {
   findObjectManagerEntry,
 } from '../lib/saveHelpers';
 import { EXP_LEVELS, formatSaveCheck } from '../lib/codec';
+import { applyPreset } from '../lib/presets';
 import type { TabId } from '../types/game';
 
 interface Props {
@@ -330,6 +331,37 @@ export const OverviewTab: React.FC<Props> = ({ doc, fileName, onMutate, onNaviga
             {shelterRegion ? `Shelter: (${shelterRegion.x}, ${shelterRegion.y})` : ''}
             {hatch.code ? ` • Code: ${hatch.code}` : ''}
           </div>
+        </div>
+      </div>
+
+      {/* Preset Profiles */}
+      <div className="panel-card p-5">
+        <div className="flex items-center gap-2 mb-3">
+          <Sparkles className="w-4 h-4 text-emerald-400" />
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-300">Preset Profiles</h3>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <button
+            onClick={() => onMutate(applyPreset(doc, 'starter'))}
+            className="p-3.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-left transition cursor-pointer"
+          >
+            <div className="text-sm font-semibold text-sky-300">Starter Boost</div>
+            <div className="text-[11px] text-zinc-400 mt-0.5">Full water/food/O₂ + tops up owned items to 50+.</div>
+          </button>
+          <button
+            onClick={() => onMutate(applyPreset(doc, 'restore'))}
+            className="p-3.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-left transition cursor-pointer"
+          >
+            <div className="text-sm font-semibold text-emerald-300">Full Restore</div>
+            <div className="text-[11px] text-zinc-400 mt-0.5">Heals/cures everyone, repairs all devices, clears litter.</div>
+          </button>
+          <button
+            onClick={() => onMutate(applyPreset(doc, 'godmode'))}
+            className="p-3.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-left transition cursor-pointer"
+          >
+            <div className="text-sm font-semibold text-amber-300">God Mode</div>
+            <div className="text-[11px] text-zinc-400 mt-0.5">200 HP, Lvl 20 skills, Lvl 3 devices, full map reveal.</div>
+          </button>
         </div>
       </div>
 

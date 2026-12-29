@@ -53,6 +53,21 @@ export const MapTab: React.FC<Props> = ({ doc, db, onMutate }) => {
   const shelter = regions.find((r) => r.type === 43);
   const mystery = regions.find((r) => r.type === 42);
 
+  const restockAllRegions = () => {
+    if (!mp) return;
+    let count = 0;
+    for (let i = 0; i < mp.children.length; i++) {
+      const el = mp.children[i];
+      if (!el.tagName.startsWith('region_')) continue;
+      setText(doc, el, 'restockDays', '0');
+      setText(doc, el, 'locItemCount', String(Math.max(getNum(el, 'locItemCount', 0), 20)));
+      setText(doc, el, 'comItemCount', String(Math.max(getNum(el, 'comItemCount', 0), 12)));
+      setBool(doc, el, 'hiddenItemsUnlocked', true);
+      count++;
+    }
+    onMutate(`Restocked all ${count} map regions and unlocked hidden loot!`);
+  };
+
   const revealAll = () => {
     if (!mp) return;
     for (let i = 0; i < mp.children.length; i++) {
@@ -190,12 +205,20 @@ export const MapTab: React.FC<Props> = ({ doc, db, onMutate }) => {
             <span className="text-xs font-mono-num text-zinc-400">
               {mapWidth} × {mapHeight} World Grid ({regions.length} regions)
             </span>
-            <button
-              onClick={revealAll}
-              className="flex items-center gap-1 px-2.5 py-1 rounded bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 text-[11px] cursor-pointer"
-            >
-              <Eye className="w-3 h-3" /> Reveal All
-            </button>
+            <div className="flex gap-1.5">
+              <button
+                onClick={restockAllRegions}
+                className="flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-[11px] cursor-pointer"
+              >
+                <RefreshCw className="w-3 h-3" /> Restock All
+              </button>
+              <button
+                onClick={revealAll}
+                className="flex items-center gap-1 px-2.5 py-1 rounded bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 text-[11px] cursor-pointer"
+              >
+                <Eye className="w-3 h-3" /> Reveal All
+              </button>
+            </div>
           </div>
           <div
             className="relative border border-zinc-700 rounded overflow-hidden mx-auto"
